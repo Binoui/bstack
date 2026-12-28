@@ -11,7 +11,7 @@ Use only for an authorized ready, ship or dogfood request. Read [working togethe
 ## Prepare a PR when requested
 
 1. Confirm the repository's rules permit the necessary commit and push. Stage only scoped files. Never bundle unrelated dirty changes, bypass branch protections or force-push by default. Keep attribution when continuing someone else's work.
-2. Verify the proposed revision with the project's checks. Prove the visible behavior directly where relevant. Report unavailable checks honestly. If an independent review was required, confirm it actually ran with the requested independence.
+2. Verify the proposed revision with the project's checks. Prove the visible behavior directly where relevant. Report unavailable checks honestly. Use [coordination](coordination.md) for independent review and verify the reviewer saw the actual candidate.
 3. Publish only to the scoped topic branch. Reuse the matching PR or open one. Explain the problem, user-visible result, verification and gaps. Follow T3 linking rules immediately for each PR created, taken over or pushed to.
 4. Check live CI, feedback, mergeability and the exact head. Reproduce findings before fixing them. Rerun affected checks after edits and verify the updated head. Avoid unrelated fixes or speculative churn. Leave required approvals to the right people.
 

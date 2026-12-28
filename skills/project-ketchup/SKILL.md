@@ -1,6 +1,6 @@
 ---
 name: project-ketchup
-description: Read-only project-wide catch-up across threads, decisions and pull requests. Use for bstack ketchup, /project-ketchup or "where are we with this project?". For the current chat alone use the existing ketchup skill.
+description: Read-only project-wide catch-up across threads, decisions and pull requests. Use for bstack ketchup, /project-ketchup or "where are we with this project?". For a chat-only recap, stay within the current conversation.
 ---
 
 # Project ketchup

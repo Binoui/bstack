@@ -31,19 +31,27 @@ class BstackTests(unittest.TestCase):
     def test_installed_routes_reach_their_instructions(self):
         self.cli("install")
         self.assertEqual({p.name for p in self.target.iterdir()}, COMMANDS | {"bstack"})
-        routes = set()
+        entry = SKILLS / "bstack/SKILL.md"
+        links = {}
         for f in SKILLS.rglob("*.md"):
             installed = self.target / f.relative_to(SKILLS)
             self.assertTrue(installed.samefile(f))
             text = installed.read_text()
             if f.name == "SKILL.md":
                 self.assertIn(f"name: {f.parent.name}\n", text.split("---")[1])
+            links[f] = set()
             for relative in re.findall(r"\]\(([^)]+\.md)\)", text):
                 linked = (installed.parent / relative).resolve(strict=True)
                 self.assertTrue(linked.is_relative_to(SKILLS), linked)
-                if f == SKILLS / "bstack/SKILL.md":
-                    routes.add(linked.parent.name)
-        self.assertEqual(routes, COMMANDS)
+                links[f].add(linked)
+        self.assertEqual({p.parent.name for p in links[entry] if p.name == "SKILL.md"}, COMMANDS)
+        visited = set()
+        todo = {entry}
+        while todo:
+            page = todo.pop()
+            visited.add(page)
+            todo.update(links[page] - visited)
+        self.assertEqual(visited, set(links))
 
     def test_repeat_install_then_uninstall_leaves_other_work_untouched(self):
         self.target.mkdir(parents=True)
@@ -75,12 +83,31 @@ class BstackTests(unittest.TestCase):
     def test_custom_path_with_spaces_and_read_only_diagnostics(self):
         dest = self.home / "other skills"
         self.cli("install", "--skills-dir", dest)
-        result = self.cli("doctor", "--skills-dir", dest, ok=False)
+        self.cli("doctor", "--skills-dir", dest)
+        result = self.cli("doctor", "--skills-dir", dest, "--pstack", ok=False)
         self.assertIn("Missing optional integration", result.stderr)
         self.assertFalse(self.target.exists())
         self.assertEqual(len(list(dest.iterdir())), 10)
         self.cli("uninstall", "--skills-dir", dest)
         self.assertEqual(list(dest.iterdir()), [])
+
+    def test_standalone_doctor_checks_links_without_pstack(self):
+        self.cli("install")
+        self.cli("doctor")
+        link = self.target / "bstack"
+        link.unlink()
+        link.symlink_to(self.target / "board")
+        result = self.cli("doctor", ok=False)
+        self.assertIn(str(link), result.stderr)
+        self.assertTrue(link.samefile(self.target / "board"))
+
+    def test_unreadable_pstack_config_is_only_consulted_on_request(self):
+        self.cli("install")
+        path = self.target.parent / "pstack-models.json"
+        path.write_text("invalid json")
+        self.cli("doctor")
+        self.cli("doctor", "--pstack", ok=False)
+        self.assertEqual(path.read_text(), "invalid json")
 
     def test_roles_include_all_targets_in_order(self):
         config = json.loads((ROOT / "config/pstack-models.json").read_text())
@@ -100,7 +127,8 @@ class BstackTests(unittest.TestCase):
         sheet = self.target.parent / "pstack-models.md"
         sheet.write_text(self.cli("models").stdout + "qa checks: different-model (high)\n")
         before = sheet.read_bytes()
-        result = self.cli("doctor", ok=False)
+        self.cli("doctor")
+        result = self.cli("doctor", "--pstack", ok=False)
         self.assertIn("Check readable model sheet for qa checks", result.stderr)
         self.assertEqual(sheet.read_bytes(), before)
 

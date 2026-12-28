@@ -1,4 +1,4 @@
 interface:
   display_name: "bstack"
-  short_description: "Choose a workflow and an explicit stopping point"
-  default_prompt: "Use $bstack ketchup to catch me up on this project."
+  short_description: "Describe a goal and coordinate the work in one chat"
+  default_prompt: "Use $bstack for my current request."

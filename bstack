@@ -77,7 +77,7 @@ def fingerprints(skills):
     return result
 
 
-def doctor(target, models):
+def doctor(target, check_pstack=False):
     issues = []
     for name in NAMES:
         link = target / name
@@ -85,6 +85,20 @@ def doctor(target, models):
             issues.append(f"{link} is missing, unmanaged or broken")
     if not issues:
         print(f"All {len(NAMES)} skills linked in {target}")
+    if check_pstack:
+        issues.extend(pstack_differences())
+    for issue in issues:
+        print(issue, file=sys.stderr)
+    return int(bool(issues))
+
+
+def baseline_models():
+    return json.loads((CONFIG / "pstack-models.json").read_text())
+
+
+def pstack_differences():
+    issues = []
+    models = baseline_models()
     agents = Path.home() / ".agents"
     for filename in ("pstack-models.json", "pstack-t3.md"):
         path = agents / filename
@@ -117,12 +131,9 @@ def doctor(target, models):
                 continue
         if matches != [line]:
             issues.append(f"Check readable model sheet for {role}")
-    if issues:
-        for issue in issues:
-            print(issue, file=sys.stderr)
-        return 1
-    print(f"pstack baseline matches. {len(lock)} skills, {len(models['roles'])} configured roles.")
-    return 0
+    if not issues:
+        print(f"pstack baseline matches. {len(lock)} skills, {len(models['roles'])} configured roles.")
+    return issues
 
 
 def main():
@@ -130,7 +141,11 @@ def main():
     parser.add_argument("command", choices=("install", "uninstall", "doctor", "models", "fingerprints"))
     parser.add_argument("--skills-dir", type=Path, default=Path.home() / ".agents/skills",
                         help="Directory for bstack links. Existing pstack stays in ~/.agents.")
+    parser.add_argument("--pstack", action="store_true",
+                        help="Also compare the optional pstack installation to the baseline (doctor only).")
     args = parser.parse_args()
+    if args.pstack and args.command != "doctor":
+        parser.error("--pstack is only available with doctor")
     target = args.skills_dir.expanduser()
     if args.command == "install":
         install(target)
@@ -138,12 +153,10 @@ def main():
         uninstall(target / name for name in NAMES)
     elif args.command == "fingerprints":
         print(json.dumps(fingerprints(Path.home() / ".agents/skills"), indent=2))
+    elif args.command == "models":
+        print("\n".join(role_lines(baseline_models())))
     else:
-        models = json.loads((CONFIG / "pstack-models.json").read_text())
-        if args.command == "models":
-            print("\n".join(role_lines(models)))
-        else:
-            return doctor(target, models)
+        return doctor(target, args.pstack)
     return 0
 
 

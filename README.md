@@ -1,8 +1,16 @@
 # bstack
 
-Personal workflows for T3 Code, shared between projects. Ask in plain language or pick a skill. Start with `$bstack ketchup`, then try `$board` on something you want to change.
+Give [`$bstack`](skills/bstack/SKILL.md) a goal in the conversation where you want the answer. It works without a separate pstack install.
 
-## Commands
+> $bstack figure out why startup got slower
+
+The agent investigates and reports evidence. Follow up with "fix it, keep it local" to get a tested change. Follow up with "get it ready for me to merge" to open a PR and leave it open. A bare `$bstack` uses the active request or asks for a goal.
+
+> $bstack I'm going to bed. Take care of the remaining import bugs on Alfred. I'll merge them myself.
+
+The [coordinator](skills/bstack/references/coordination.md) checks which items are already owned, keeps related changes together and assigns independent work to isolated workers where supported. It checks the results and reports back in this conversation. The host supplies subagents, remote access and completion events. A host without those capabilities can still work through local tasks in order.
+
+## Optional shortcuts
 
 | Try this | What you get |
 | --- | --- |
@@ -16,7 +24,7 @@ Personal workflows for T3 Code, shared between projects. Ask in plain language o
 | [`$ship`](skills/ship/SKILL.md) Merge this PR when it passes. | A verified merge of the identified change. |
 | [`$dogfood`](skills/dogfood/SKILL.md) Merge it and rebuild my app. | A verified merge and local installation on the designated machine. |
 
-The [bstack entry point](skills/bstack/SKILL.md) accepts all nine names, including `$bstack ketchup`. The short name `$ketchup` belongs to pstack and covers one chat. In [T3's composer](https://t3.codes/docs/composer), type `$` for the provider's skills or use the slash menu when enabled. Claude Code also accepts `/bstack ketchup`.
+All nine names also work after `$bstack`, including `$bstack ketchup` for the whole project. If pstack is installed, its `$ketchup` covers one chat. In [T3's composer](https://t3.codes/docs/composer), type `$` for the provider's skills or use the slash menu when enabled. In Claude Code use `/bstack` followed by the goal.
 
 “Are we ready to ship?” gets a status report. “Go” approves a clear proposal. “Install yesterday's build” skips merging. Skills guide the agent. Repository rules, provider permissions and branch protection still apply. No command schedules background work, publishes a release or changes other projects as a side effect.
 
@@ -35,10 +43,14 @@ Run `./bstack uninstall` to remove links pointing to this checkout. Repeat with 
 
 ## What stays local
 
-- The [shared rules](skills/bstack/references/working.md) cover ownership, model choices and verification. The [delivery checks](skills/bstack/references/delivery.md) cover PRs. Keep each project's own verification and installation instructions in its repository.
+- The [shared rules](skills/bstack/references/working.md) cover ownership and verification. The [delivery checks](skills/bstack/references/delivery.md) cover PRs. Keep each project's own verification and installation instructions in its repository.
 - The [coordinator template](templates/coordinator.md) is optional. Existing coordinators can call bstack directly. Keep live notes, thread identifiers and current tasks outside Git.
-- The [T3 adapter](config/pstack-t3.md) and [role map](config/pstack-models.json) are a versioned baseline of the existing setup. The home directory in the adapter is abbreviated. Agents use the live files on each host. `./bstack models` prints the expected role lines. Check local provider availability before delegating.
-- [pstack.lock.json](config/pstack.lock.json) records fingerprints of ten installed pstack skill trees, including their supporting files. This detects drift. It does not fetch or restore upstream code. `./bstack doctor` reports missing links and configuration differences, including an absent optional pstack installation. `./bstack fingerprints` prints the current values for review. Review changes before updating the baseline.
+
+## Optional pstack integration
+
+Keep pstack installed if you use `$poteto-mode` or its specialist skills such as `$arena`, `$swarm` and `$interrogate`. bstack can use these when available and permitted. One coordinator stays in charge. The installer never downloads pstack or changes the host's model choices.
+
+`./bstack doctor` checks the ten bstack links. Use `./bstack doctor --pstack` to also compare the live configuration and skill files in `~/.agents` with the [T3 adapter](config/pstack-t3.md), [role map](config/pstack-models.json) and [skill fingerprints](config/pstack.lock.json). This stricter check exits nonzero for missing or different pstack files, including intentional per-machine choices. `./bstack models` prints the baseline roles and `./bstack fingerprints` prints the live fingerprints. Neither writes configuration.
 
 ## Verification
 
