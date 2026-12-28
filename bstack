@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,13 @@ CONFIG = ROOT / "config"
 SKILLS = ROOT / "skills"
 NAMES = ("bstack", "worth", "borrow", "board", "go", "show",
          "project-ketchup", "ready", "ship", "dogfood")
+PLAYBOOKS = ("investigation", "runtime-forensics", "trace-forensics", "feature",
+             "bug-fix", "perf-issue", "hillclimb", "refactoring", "autonomous-run",
+             "orchestrate", "opening-a-pr", "babysit", "shipping")
+GUIDES = ("poteto-mode", "architect", "arena", "interrogate", "swarm",
+          "benchmark-checklist", "principle-model-the-domain",
+          "principle-subtract-before-you-add", "principle-minimize-reader-load",
+          "principle-fix-root-causes", "principle-prove-it-works")
 
 
 def owned(link):
@@ -77,6 +85,27 @@ def fingerprints(skills):
     return result
 
 
+def check_guides(skills):
+    files = [Path(name) / "SKILL.md" for name in GUIDES]
+    files.extend(Path("poteto-mode/playbooks") / f"{name}.md" for name in PLAYBOOKS)
+    missing = []
+    for path in files:
+        file = skills / path
+        try:
+            if file.is_file() and file.stat().st_size and os.access(file, os.R_OK):
+                continue
+        except OSError:
+            pass
+        missing.append(str(path))
+    if not missing:
+        print(f"Found {len(files)} pstack guides in {skills}")
+    elif len(missing) == len(files):
+        print("No pstack guides found. Using standalone bstack checks.")
+    else:
+        print(f"Partial pstack installation. Missing or unreadable in {skills} — {', '.join(missing)}")
+    return missing
+
+
 def doctor(target, check_pstack=False):
     issues = []
     for name in NAMES:
@@ -85,7 +114,9 @@ def doctor(target, check_pstack=False):
             issues.append(f"{link} is missing, unmanaged or broken")
     if not issues:
         print(f"All {len(NAMES)} skills linked in {target}")
+    missing = check_guides(Path.home() / ".agents/skills")
     if check_pstack:
+        issues.extend(f"Unavailable pstack guide {path}" for path in missing)
         issues.extend(pstack_differences())
     for issue in issues:
         print(issue, file=sys.stderr)
@@ -142,7 +173,7 @@ def main():
     parser.add_argument("--skills-dir", type=Path, default=Path.home() / ".agents/skills",
                         help="Directory for bstack links. Existing pstack stays in ~/.agents.")
     parser.add_argument("--pstack", action="store_true",
-                        help="Also compare the optional pstack installation to the baseline (doctor only).")
+                        help="Require all pstack guides and compare to the saved baseline (doctor only).")
     args = parser.parse_args()
     if args.pstack and args.command != "doctor":
         parser.error("--pstack is only available with doctor")

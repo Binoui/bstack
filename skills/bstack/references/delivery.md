@@ -6,7 +6,7 @@ Use only for an authorized ready, ship or dogfood request. Read [working togethe
 
 - Resolve repository, branch, base and exact PR or approved change. Check for an existing owner and PR before creating another. Never assume "everything" means unrelated open work. Confirm the list from context or ask about the missing target.
 - For a batch, map dependencies and overlapping files. Re-evaluate each remaining change against the new base after a merge. Stop dependent work on a conflict. Do not overwrite another worker's branch.
-- If implementation is still needed, follow the [local workflow](../../go/SKILL.md) for the approved scope. Inspect status and the complete diff against the intended base. Preserve unrelated work. Never publish private notes, credentials or test profiles.
+- For PR work use the [engineering playbook](engineering.md) for the current phase. If implementation is still needed, follow the [local workflow](../../go/SKILL.md) for the approved scope. Inspect status and the complete diff against the intended base. Preserve unrelated work. Never publish private notes, credentials or test profiles.
 
 ## Prepare a PR when requested
 
@@ -21,4 +21,4 @@ Use T3 PR tools when available. Resolve actionable issues before waiting. If ask
 
 ## Decide whether to proceed
 
-Before declaring readiness or merging, verify the live head still matches the reviewed change, the base is correct, the PR is open and mergeable, required checks and reviews passed, and no blocking feedback remains. An unknown or changed head needs investigation. If the project has no CI, state which local checks provide evidence. Report concrete unresolved gates. Never bypass them to finish.
+Before declaring readiness or merging, verify each PR has an independent verdict for its current head, the base is correct, the PR is open and mergeable, required checks and reviews passed, and no blocking feedback remains. This includes PRs that already existed. If the verdict is missing, request [independent verification](coordination.md). If unavailable, report the gap and leave the PR open. Work through dependent PRs from the base up and stop at the first unverified dependency. If the project has no CI, state which local checks provide evidence. Never bypass required checks to finish.

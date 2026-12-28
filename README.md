@@ -1,6 +1,6 @@
 # bstack
 
-Give [`$bstack`](skills/bstack/SKILL.md) a goal in the conversation where you want the answer. It works without a separate pstack install.
+Give [`$bstack`](skills/bstack/SKILL.md) a goal in the conversation where you want the answer. bstack uses the pstack playbooks installed on that machine for engineering work. It keeps your project memory, T3 workers and delivery choices in one place.
 
 > $bstack figure out why startup got slower
 
@@ -46,12 +46,18 @@ Run `./bstack uninstall` to remove links pointing to this checkout. Repeat with 
 - The [shared rules](skills/bstack/references/working.md) cover ownership and verification. The [delivery checks](skills/bstack/references/delivery.md) cover PRs. Keep each project's own verification and installation instructions in its repository.
 - The [coordinator template](templates/coordinator.md) is optional. Existing coordinators can call bstack directly. Keep live notes, thread identifiers and current tasks outside Git.
 
-## Optional pstack integration
+## How bstack uses pstack
 
-Keep pstack installed if you use `$poteto-mode` or its specialist skills such as `$arena`, `$swarm` and `$interrogate`. bstack can use these when available and permitted. One coordinator stays in charge. The installer never downloads pstack or changes the host's model choices.
+Keep pstack installed under `~/.agents/skills` on each machine that does engineering work. Use `$bstack` on its own. The [engineering guide](skills/bstack/references/engineering.md) selects the live poteto-mode playbook and relevant principles. For example, a bug fix uses the upstream reproduction and verification steps. The default stopping point stays a tested local change, even when the upstream procedure ends with opening a PR.
 
-`./bstack doctor` checks the ten bstack links. Use `./bstack doctor --pstack` to also compare the live configuration and skill files in `~/.agents` with the [T3 adapter](config/pstack-t3.md), [role map](config/pstack-models.json) and [skill fingerprints](config/pstack.lock.json). This stricter check exits nonzero for missing or different pstack files, including intentional per-machine choices. `./bstack models` prints the baseline roles and `./bstack fingerprints` prints the live fingerprints. Neither writes configuration.
+For substantial features the coordinator compares competing designs, delegates implementation and inspects the result. PR readiness and merging require independent verification on the current revision. On a stalled assignment it preserves useful work, retries by cause and replans after two failed retries. Host tools and permissions govern delegation and access to specialist skills.
+
+The installer leaves pstack and its model settings untouched. If a guide is missing, the agent can use bstack's built-in checks, disclose the gap and leave any unmet review requirement open. Keep using the shortcuts for visual decisions and project status even on machines without pstack.
+
+- `./bstack doctor` checks bstack's own links and reports which referenced pstack guides are available. Missing upstream guides are advisory.
+- `./bstack doctor --pstack` also requires the guides and compares the live configuration and skill files in `~/.agents` with the [T3 adapter](config/pstack-t3.md), [role map](config/pstack-models.json) and [skill fingerprints](config/pstack.lock.json). Intentional per-machine model differences can make this strict comparison fail.
+- `./bstack models` prints the baseline roles and `./bstack fingerprints` prints the live fingerprints. Neither writes configuration.
 
 ## Verification
 
-Run `python3 -m unittest discover -s tests -v`. The tests use disposable homes. They exercise installation, collisions, removal, routing links and configuration checks. For a behavioral check, use hypothetical examples in a read-only session. Never test shipping against a live PR just to check the wording.
+Run `python3 -m unittest discover -s tests -v`. The tests use disposable homes. They exercise installation, collisions, removal, routing links, guide availability and configuration checks. For a behavioral check, add a distinctive test case to a disposable copy of a pstack playbook and confirm a fresh agent uses it on a fixture. Use simulated PRs for delivery tests.

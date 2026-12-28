@@ -93,13 +93,39 @@ class BstackTests(unittest.TestCase):
 
     def test_standalone_doctor_checks_links_without_pstack(self):
         self.cli("install")
-        self.cli("doctor")
+        self.assertIn("standalone", self.cli("doctor").stdout)
         link = self.target / "bstack"
         link.unlink()
         link.symlink_to(self.target / "board")
         result = self.cli("doctor", ok=False)
         self.assertIn(str(link), result.stderr)
         self.assertTrue(link.samefile(self.target / "board"))
+
+    def test_doctor_checks_the_live_guides_even_for_an_alternate_install(self):
+        dest = self.home / ".claude/skills"
+        self.cli("install", "--skills-dir", dest)
+        guide = (dest / "bstack/references/engineering.md").read_text()
+        resources = {Path(p) for p in re.findall(r"`([a-z-]+/SKILL\.md)`", guide)}
+        resources.update(Path("poteto-mode/playbooks") / name
+                         for name in re.findall(r"`([a-z-]+\.md)`", guide))
+        bug = Path("poteto-mode/playbooks/bug-fix.md")
+        self.assertIn(bug, resources)
+        self.assertIn(Path("architect/SKILL.md"), resources)
+        for path in resources:
+            file = self.target / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("a local guide")
+        result = self.cli("doctor", "--skills-dir", dest)
+        self.assertIn(f"{len(resources)} pstack guides", result.stdout)
+        (self.target / bug).unlink()
+        (self.target / "architect/SKILL.md").write_text("")
+        result = self.cli("doctor", "--skills-dir", dest)
+        self.assertIn(str(bug), result.stdout)
+        self.assertIn("architect/SKILL.md", result.stdout)
+        strict = self.cli("doctor", "--skills-dir", dest, "--pstack", ok=False)
+        self.assertIn(str(bug), strict.stderr)
+        self.assertFalse((self.target / bug).exists())
+        self.assertEqual((self.target / "architect/SKILL.md").read_text(), "")
 
     def test_unreadable_pstack_config_is_only_consulted_on_request(self):
         self.cli("install")

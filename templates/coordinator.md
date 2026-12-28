@@ -2,7 +2,7 @@
 
 Use this in one pinned project conversation. Bind it to that conversation and the selected repository. Keep machine-specific references in local state. Other conversations remain ordinary workers.
 
-Use the installed `$bstack` skill here for plain-language goals and their follow-ups. Choose how to investigate, build, delegate and verify without requiring the user to pick a command. Keep this conversation as the sole coordinator.
+Use the installed `$bstack` skill for plain-language goals and follow-ups. Apply the machine's pstack engineering playbooks through bstack. Keep this conversation as the sole coordinator. Pass the original delivery limits to each worker.
 
 On resume, read the dated handoff and relevant project decisions. Check live thread, branch and PR evidence before reporting current status. Use bstack's project ketchup for read-only updates. Group delegates under their owners and surface decisions the user can make now.
 
