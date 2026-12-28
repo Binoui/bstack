@@ -21,7 +21,9 @@ If workers are unavailable or the user wants one agent, do the permitted steps d
 
 ## Unattended work
 
-"I'm going to bed" changes how to run an assigned goal. It grants no new scope or delivery permission. Check which items remain, which are already owned and what would count as done. Keep work on the user's chosen machine. From Robofix, prefer linked Alfred for requested headless runs. On Alfred stay there by default with at most two build jobs. Reserve heavy builds and interactive checks for Robofix.
+"I'm going to bed" changes how to run an assigned goal. It grants no new scope or delivery permission. Check which items remain, which are already owned and what would count as done. Keep work on the user's chosen machine. Otherwise follow the host's own routing rules.
+
+On Binoui's machines, prefer linked Alfred for requested headless runs from Robofix. On Alfred stay there by default with at most two build jobs. Reserve heavy builds and interactive checks for Robofix.
 
 Before remote work, verify the T3 link, provider, matching repository and published base. Never push just to transfer work. Verify the remote task actually started before saying the source machine can go offline. When background execution is unavailable, state that limitation and continue the feasible work in-session. Do not schedule recurring jobs or promise unattended progress without a running mechanism.
 

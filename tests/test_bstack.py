@@ -1,6 +1,7 @@
 """Integration checks with disposable homes. No provider, Git host or app is contacted."""
 import json
 import os
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +11,17 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 COMMANDS = {"worth", "borrow", "board", "go", "show", "project-ketchup", "ready", "ship", "dogfood"}
+
+
+class CommandGuide(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.entries = []
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == "button" and "data-id" in fields:
+            self.entries.append(fields)
 
 
 class BstackTests(unittest.TestCase):
@@ -52,6 +64,19 @@ class BstackTests(unittest.TestCase):
             visited.add(page)
             todo.update(links[page] - visited)
         self.assertEqual(visited, set(links))
+
+    def test_installed_help_has_one_example_per_skill(self):
+        self.cli("install")
+        root = self.target / "bstack"
+        asset = "assets/commands.html"
+        self.assertIn(f"]({asset})", (root / "SKILL.md").read_text())
+        guide = CommandGuide()
+        guide.feed((root / asset).read_text())
+        self.assertCountEqual([row["data-id"] for row in guide.entries],
+                              [path.name for path in self.target.iterdir()])
+        for row in guide.entries:
+            self.assertTrue(row["data-example"].strip())
+            self.assertTrue(row["data-hint"].strip())
 
     def test_repeat_install_then_uninstall_leaves_other_work_untouched(self):
         self.target.mkdir(parents=True)
@@ -111,10 +136,18 @@ class BstackTests(unittest.TestCase):
         bug = Path("poteto-mode/playbooks/bug-fix.md")
         self.assertIn(bug, resources)
         self.assertIn(Path("architect/SKILL.md"), resources)
+        alternative = Path("figure-it-out/SKILL.md")
+        resources.remove(alternative)
         for path in resources:
             file = self.target / path
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text("a local guide")
+        result = self.cli("doctor", "--skills-dir", dest)
+        self.assertIn(f"{len(resources)} pstack guides", result.stdout)
+        (self.target / "poteto-mode/playbooks/orchestrate.md").unlink()
+        self.assertIn("orchestrate.md", self.cli("doctor", "--skills-dir", dest).stdout)
+        (self.target / alternative).parent.mkdir()
+        (self.target / alternative).write_text("current pstack")
         result = self.cli("doctor", "--skills-dir", dest)
         self.assertIn(f"{len(resources)} pstack guides", result.stdout)
         (self.target / bug).unlink()

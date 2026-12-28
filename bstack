@@ -15,7 +15,7 @@ NAMES = ("bstack", "worth", "borrow", "board", "go", "show",
          "project-ketchup", "ready", "ship", "dogfood")
 PLAYBOOKS = ("investigation", "runtime-forensics", "trace-forensics", "feature",
              "bug-fix", "perf-issue", "hillclimb", "refactoring", "autonomous-run",
-             "orchestrate", "opening-a-pr", "babysit", "shipping")
+             "opening-a-pr", "babysit", "shipping")
 GUIDES = ("poteto-mode", "architect", "arena", "interrogate", "swarm",
           "benchmark-checklist", "principle-model-the-domain",
           "principle-subtract-before-you-add", "principle-minimize-reader-load",
@@ -85,21 +85,25 @@ def fingerprints(skills):
     return result
 
 
+def readable(path):
+    try:
+        return path.is_file() and path.stat().st_size > 0 and os.access(path, os.R_OK)
+    except OSError:
+        return False
+
+
 def check_guides(skills):
     files = [Path(name) / "SKILL.md" for name in GUIDES]
     files.extend(Path("poteto-mode/playbooks") / f"{name}.md" for name in PLAYBOOKS)
-    missing = []
-    for path in files:
-        file = skills / path
-        try:
-            if file.is_file() and file.stat().st_size and os.access(file, os.R_OK):
-                continue
-        except OSError:
-            pass
-        missing.append(str(path))
+    missing = [str(path) for path in files if not readable(skills / path)]
+    # Newer pstack versions route multi-stage work through figure-it-out.
+    multi = ("poteto-mode/playbooks/orchestrate.md", "figure-it-out/SKILL.md")
+    if not any(readable(skills / path) for path in multi):
+        missing.append(" or ".join(multi))
+    total = len(files) + 1
     if not missing:
-        print(f"Found {len(files)} pstack guides in {skills}")
-    elif len(missing) == len(files):
+        print(f"Found {total} pstack guides in {skills}")
+    elif len(missing) == total:
         print("No pstack guides found. Using standalone bstack checks.")
     else:
         print(f"Partial pstack installation. Missing or unreadable in {skills} — {', '.join(missing)}")

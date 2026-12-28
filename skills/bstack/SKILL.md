@@ -1,13 +1,15 @@
 ---
 name: bstack
-description: Coordinate a plain-language goal in one chat using installed pstack engineering playbooks and project-specific T3 workflows. Use for $bstack, /bstack, bstack shortcuts and follow-ups on the same goal. Questions about bstack are discussion only.
+description: Coordinate a plain-language goal in one chat using installed pstack engineering playbooks and project-specific T3 workflows. Use for $bstack, /bstack, same-goal follow-ups and the bstack help or shortcut guide. Questions about bstack are discussion only.
 ---
 
 # bstack
 
 Take the goal in the user's own words. Work out how to get there and where to stop. Keep the current conversation in charge. The user should never have to choose a workflow, a worker or a thread.
 
-Use the current request and its follow-ups, including selections such as "B with A's active indicator". A bare `$bstack` applies to the active request. If there is none, ask what the user wants to achieve. A bare invocation never approves a pending proposal or starts a backlog. For help, explain with an example.
+For `/bstack help`, `$bstack help` or a request for the shortcut sheet, show the bundled [interactive guide](assets/commands.html) and stop. In T3 resolve its absolute path relative to this skill, check it with `html_preview` at 390 and 728 px and use `html_render` in the user's thread. Outside T3 link the local file and list the shortcuts if the user cannot open HTML. Answer a specific usage question directly. Never execute example prompts.
+
+Use the current request and its follow-ups, including selections such as "B with A's active indicator". A bare `$bstack` applies to the active request. If there is none, ask what the user wants to achieve. A bare invocation never approves a pending proposal or starts a backlog.
 
 Read [working together](references/working.md) once. For engineering work follow the [pstack integration](references/engineering.md) before starting. Keep the requested stopping point even when an upstream playbook continues through publication. No extra command is needed.
 

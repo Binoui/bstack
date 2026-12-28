@@ -18,7 +18,7 @@ Use the installed pstack playbooks as the default engineering method. bstack own
 | Fix a defect | `bug-fix.md` | Reproduce on the affected surface, eliminate competing causes and rerun the original repro. Capture a failing regression test first when cheap. |
 | Make something faster | `perf-issue.md` or `hillclimb.md` for sustained optimization | Apply `benchmark-checklist/SKILL.md`. Trace the bottleneck, verify equivalent output and compare repeated like-for-like runs. Report variability and inconclusive results. |
 | Restructure code | `refactoring.md` | Pin existing behavior before editing. Check equivalence after each step and remove obsolete paths once callers move. |
-| Work unattended | `autonomous-run.md` for one exit condition or `orchestrate.md` for a multi-stage program | Combine with the applicable work playbook. Track owners, proofs, retries and blockers in the [private handoff](coordination.md). |
+| Work unattended | `autonomous-run.md` for one exit condition. For multi-stage work use `orchestrate.md` where installed, otherwise `figure-it-out/SKILL.md` under the skills root. | Combine with the applicable work playbook. Track owners, proofs, retries and blockers in the [private handoff](coordination.md). |
 | Prepare or land PRs | `opening-a-pr.md` for requested publication, `babysit.md` for active PR care, `shipping.md` for requested merges | Apply [delivery checks](delivery.md) throughout. Check each revision independently. A status question stays read-only. |
 
 For a different technical task, consult the Playbooks index in the installed mode. Return to this choice when the goal changes, such as diagnosis followed by "fix it". A change in scale can add coordination without changing the delivery limit.
