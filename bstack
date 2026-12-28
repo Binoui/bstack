@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Manage bstack skill links locally. No network or provider configuration writes."""
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "config"
+SKILLS = ROOT / "skills"
+NAMES = ("bstack", "worth", "borrow", "board", "go", "show",
+         "project-ketchup", "ready", "ship", "dogfood")
+
+
+def owned(link):
+    return link.is_symlink() and link.readlink() == SKILLS / link.name
+
+
+def install(target):
+    links = [target / name for name in NAMES]
+    for link in links:
+        if not (SKILLS / link.name / "SKILL.md").is_file():
+            raise ValueError(f"Missing skill source for {link.name}")
+        if (link.exists() or link.is_symlink()) and not owned(link):
+            raise ValueError(f"Keeping existing path {link}. Choose a different skills directory.")
+    target.mkdir(parents=True, exist_ok=True)
+    created = []
+    try:
+        for link in links:
+            if not owned(link):
+                link.symlink_to(SKILLS / link.name, target_is_directory=True)
+                created.append(link)
+    except OSError:
+        uninstall(created)
+        raise
+    print(f"{target} — added {len(created)}, already linked {len(links) - len(created)}")
+
+
+def uninstall(links):
+    for link in links:
+        if owned(link):
+            link.unlink()
+            print(f"Unlinked {link}")
+
+
+def role_lines(config):
+    def describe(key):
+        target = config["targets"][key]
+        options = target["options"]
+        for field in ("reasoningEffort", "effort", "thought_level"):
+            if field in options:
+                return f'{target["model"]} ({options[field]})'
+        raise ValueError(f"No known effort option for {key}")
+
+    for role, value in config["roles"].items():
+        keys = value if isinstance(value, list) else [value]
+        yield f"{role}: " + ", ".join(map(describe, keys))
+
+
+def fingerprints(skills):
+    names = ("poteto-mode", "setup-pstack", "architect", "arena", "interrogate",
+             "swarm", "reflect", "how", "why", "no-comments")
+    result = {}
+    for name in names:
+        folder = skills / name
+        if not (folder / "SKILL.md").is_file():
+            raise ValueError(f"Missing {folder / 'SKILL.md'}")
+        digest = hashlib.sha256()
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+                continue
+            digest.update(path.relative_to(folder).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+        result[name] = digest.hexdigest()
+    return result
+
+
+def doctor(target, models):
+    issues = []
+    for name in NAMES:
+        link = target / name
+        if not owned(link) or not (link / "SKILL.md").is_file():
+            issues.append(f"{link} is missing, unmanaged or broken")
+    if not issues:
+        print(f"All {len(NAMES)} skills linked in {target}")
+    agents = Path.home() / ".agents"
+    for filename in ("pstack-models.json", "pstack-t3.md"):
+        path = agents / filename
+        if not path.is_file():
+            issues.append(f"Missing optional integration {path}")
+            continue
+        if filename.endswith(".json"):
+            same = json.loads(path.read_text()) == models
+        else:
+            local = path.read_text().replace(str(Path.home()) + "/", "~/")
+            same = local == (CONFIG / filename).read_text()
+        if not same:
+            issues.append(f"{path} differs from the bstack baseline")
+    lock = json.loads((CONFIG / "pstack.lock.json").read_text())
+    try:
+        current = fingerprints(agents / "skills")
+        for name in sorted(current.keys() | lock.keys()):
+            if current.get(name) != lock.get(name):
+                issues.append(f"Review pstack changes in {name}")
+    except ValueError as exc:
+        issues.append(str(exc))
+    sheet = agents / "pstack-models.md"
+    lines = sheet.read_text().splitlines() if sheet.is_file() else []
+    for line in role_lines(models):
+        role, value = line.split(": ", 1)
+        matches = [s for s in lines if s.startswith(role + ": ")]
+        if role == "qa checks" and not matches:
+            # The original sheet records Slop Factory's extra role as a comment.
+            if f"# Slop Factory QA checks use {value} (qa)." in lines:
+                continue
+        if matches != [line]:
+            issues.append(f"Check readable model sheet for {role}")
+    if issues:
+        for issue in issues:
+            print(issue, file=sys.stderr)
+        return 1
+    print(f"pstack baseline matches. {len(lock)} skills, {len(models['roles'])} configured roles.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("install", "uninstall", "doctor", "models", "fingerprints"))
+    parser.add_argument("--skills-dir", type=Path, default=Path.home() / ".agents/skills",
+                        help="Directory for bstack links. Existing pstack stays in ~/.agents.")
+    args = parser.parse_args()
+    target = args.skills_dir.expanduser()
+    if args.command == "install":
+        install(target)
+    elif args.command == "uninstall":
+        uninstall(target / name for name in NAMES)
+    elif args.command == "fingerprints":
+        print(json.dumps(fingerprints(Path.home() / ".agents/skills"), indent=2))
+    else:
+        models = json.loads((CONFIG / "pstack-models.json").read_text())
+        if args.command == "models":
+            print("\n".join(role_lines(models)))
+        else:
+            return doctor(target, models)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(str(error))

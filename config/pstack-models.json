@@ -1,0 +1,101 @@
+{
+    "version": 1,
+    "budget": {
+        "name": "medium",
+        "effort": "high"
+    },
+    "targets": {
+        "code-hard": {
+            "providerInstanceId": "codex",
+            "model": "gpt-6.3-astra",
+            "options": {
+                "reasoningEffort": "xhigh",
+                "serviceTier": "default"
+            }
+        },
+        "code": {
+            "providerInstanceId": "codex",
+            "model": "gpt-6.3-astra",
+            "options": {
+                "reasoningEffort": "high",
+                "serviceTier": "default"
+            }
+        },
+        "code-routine": {
+            "providerInstanceId": "codex",
+            "model": "gpt-6.3-astra",
+            "options": {
+                "reasoningEffort": "medium",
+                "serviceTier": "default"
+            }
+        },
+        "code-light": {
+            "providerInstanceId": "antigravity",
+            "model": "gemini-4-neon",
+            "options": {
+                "thought_level": "low"
+            }
+        },
+        "judgment-hard": {
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-opus-5-5",
+            "options": {
+                "effort": "xhigh",
+                "fastMode": false
+            }
+        },
+        "judgment": {
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-opus-5-5",
+            "options": {
+                "effort": "high",
+                "fastMode": false
+            }
+        },
+        "neon": {
+            "providerInstanceId": "antigravity",
+            "model": "gemini-4-neon",
+            "options": {
+                "thought_level": "high"
+            }
+        },
+        "qa": {
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-opus-5-5",
+            "options": {
+                "effort": "medium",
+                "fastMode": false
+            }
+        }
+    },
+    "roles": {
+        "feature, refactoring": "code",
+        "bug-fix": "code",
+        "perf-issue": "code",
+        "hillclimb": "code",
+        "judgment and prose": "judgment",
+        "hardest tasks": "code-hard",
+        "reflect tooling": "code-light",
+        "reflect judgment, divergent, synthesizer": "judgment",
+        "arena runners": [
+            "code",
+            "judgment"
+        ],
+        "arena cross-judge pool": [
+            "neon",
+            "judgment",
+            "code"
+        ],
+        "swarm workers": "code-light",
+        "architect runners": [
+            "code-hard",
+            "judgment-hard"
+        ],
+        "interrogate reviewers": [
+            "neon",
+            "judgment-hard",
+            "code-hard"
+        ],
+        "qa checks": "qa"
+    }
+}

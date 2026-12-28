@@ -1,0 +1,4 @@
+interface:
+  display_name: "bstack"
+  short_description: "Choose a workflow and an explicit stopping point"
+  default_prompt: "Use $bstack ketchup to catch me up on this project."
